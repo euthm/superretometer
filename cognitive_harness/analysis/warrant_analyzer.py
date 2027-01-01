@@ -140,25 +140,35 @@ class WarrantAnalyzer:
 
         # 4b. If conclusion has no supporting premises, check its own grounding
         has_premises = len(path) > 1
+        self_grounding_failed = False
         if not has_premises:
             conc = self.storage.get_ko(conclusion_ko_id)
             if conc is not None:
-                self_grounding_ok = True
-                if conc.provenance is None or conc.provenance.independent is not True:
-                    self_grounding_ok = False
-                # Physical observations and sourced data require evidence to be self-grounded
-                if conc.truth_category in (
-                    TruthCategory.PHYSICAL_OBSERVATION,
-                    TruthCategory.SOURCED_MATERIAL_DATA,
+                self_grounding_ok = (
+                    conc.provenance is not None
+                    and conc.provenance.independent is True
+                )
+                # Declaring independence is not evidence: a standalone claim is
+                # self-grounded only as a conservation law or mathematical
+                # identity, or with at least one evidence record that resolves
+                # in storage (spec/WARRANT.md, standalone claims).
+                if self_grounding_ok and conc.truth_category not in (
+                    TruthCategory.CONSERVATION_LAW,
+                    TruthCategory.MATHEMATICAL_IDENTITY,
                 ):
-                    if not conc.evidence_ids or not any(
+                    self_grounding_ok = any(
                         self.storage.get_evidence(ev_id) is not None
                         for ev_id in conc.evidence_ids
-                    ):
-                        self_grounding_ok = False
+                    )
                 if not self_grounding_ok:
+                    self_grounding_failed = True
                     dependent.append(conclusion_ko_id)
                     result.dependent_kos = dependent
+                    result.conditional_assumptions.append(
+                        f"{conclusion_ko_id}: {conc.title} has no premises; a standalone claim is "
+                        f"self-grounded only with independent provenance and either a "
+                        f"conservation_law/mathematical_identity truth category or at least one "
+                        f"evidence record resolving in storage; declaring independence is not evidence")
 
         # 5. Check if all SUPPORTS premises share the same provenance root
         # SUPPORTS is INBOUND: evidence -> SUPPORTS -> conclusion
@@ -232,6 +242,11 @@ class WarrantAnalyzer:
                 for mid in missing_premises:
                     result.conditional_assumptions.append(
                         f"Missing premise: {mid} (not found in storage)")
+        elif self_grounding_failed:
+            # A standalone claim that fails self-grounding is unwarranted even
+            # when its truth category would otherwise condition the verdict:
+            # an assumption with no premises conditions nothing.
+            result.warrant_status = WarrantStatus.UNWARRANTED
         elif dependent and not has_structural_defect:
             # Categories that condition a conclusion rather than ground it:
             # accepting them yields the conclusion, so warrant is conditional.

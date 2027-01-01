@@ -113,10 +113,22 @@ func (g *Graph) CheckWarrant(id string) Warrant {
 		}
 	}
 
+	selfGroundingFailed := false
 	if len(w.Supporting) == 1 {
-		requiresEvidence := root.Truth == "physical_observation" || root.Truth == "sourced_material_data"
-		if root.Provenance == nil || !root.Provenance.Independent || (requiresEvidence && !g.hasEvidence(root)) {
+		// Declaring independence is not evidence: a standalone claim is
+		// self-grounded only as a conservation law or mathematical identity,
+		// or with at least one evidence record that resolves in storage.
+		selfGrounded := root.Provenance != nil && root.Provenance.Independent &&
+			(root.Truth == "conservation_law" || root.Truth == "mathematical_identity" ||
+				g.hasEvidence(root))
+		if !selfGrounded {
+			selfGroundingFailed = true
 			w.Dependent = append(w.Dependent, id)
+			w.Assumptions = append(w.Assumptions,
+				id+": "+root.Title+" has no premises; a standalone claim is self-grounded only "+
+					"with independent provenance and either a conservation_law/mathematical_identity "+
+					"truth category or at least one evidence record resolving in storage; "+
+					"declaring independence is not evidence")
 		}
 	}
 
@@ -134,6 +146,9 @@ func (g *Graph) CheckWarrant(id string) Warrant {
 			default:
 				w.Status = "unwarranted"
 			}
+		}
+		if selfGroundingFailed {
+			w.Status = "unwarranted"
 		}
 	default:
 		w.Status = "warranted"
