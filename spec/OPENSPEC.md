@@ -542,6 +542,15 @@ Algorithm (backward traversal):
         - UNRESOLVED: insufficient information
 ```
 
+A conclusion whose justification path holds nothing but itself has no premises to
+ground it. It is self-grounded only if `provenance.independent` is true AND either
+its truth category is CONSERVATION_LAW or MATHEMATICAL_IDENTITY, or at least one
+referenced evidence record resolves in storage; otherwise the status is UNWARRANTED
+and `conditional_assumptions` explains the refusal, naming the claim. Declaring
+independence is not evidence. Claims with premises are unaffected: a conclusion
+that depends on a stated assumption remains CONDITIONALLY_WARRANTED.
+See spec/WARRANT.md, "Standalone claims (no premises)".
+
 ### 11.3 Anti-Patterns
 
 | Pattern | Description | Detection |
