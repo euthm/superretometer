@@ -75,6 +75,23 @@ in storage before it can be independently grounded. Merely naming a nonexistent
 evidence ID is insufficient, including when assessing an observation as a standalone
 conclusion. Record existence does not certify its contents or independence.
 
+### Standalone claims (no premises)
+
+A claim whose justification path holds nothing but itself has no premises to carry
+it. It is self-grounded only if `provenance.independent` is true AND either its
+truth category is `CONSERVATION_LAW` or `MATHEMATICAL_IDENTITY`, or at least one
+referenced `evidence_id` resolves in storage. Otherwise the warrant is
+`UNWARRANTED`, and `conditional_assumptions` must explain the refusal and name
+the claim.
+
+Declaring independence is not evidence: `provenance.independent` alone never
+grounds a premise-less claim of any other truth category, and an evidence ID
+that does not resolve in storage is no evidence at all.
+
+This rule applies only to standalone claims. Claims that have premises are
+computed as before: a conclusion that depends on a stated assumption
+(`ASSUMPTION`, `DOCUMENTED_DECISION`) remains `CONDITIONALLY_WARRANTED`.
+
 ### Explicit counter-evidence
 
 `CONTRADICTS` points from counter-evidence to the claim. An incoming explicit

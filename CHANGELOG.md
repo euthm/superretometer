@@ -4,6 +4,52 @@ All notable changes to cognitive-harness (Superretometer).
 
 ## [Unreleased]
 
+## [0.10.1] — release prepared
+
+Prepared in the repository. Package publication, Go release assets and deployed
+services have separate release status; see [the version notes](docs/releases/v0.10.1.md).
+
+### Warrant fix: standalone claims need self-grounding evidence
+
+- A conclusion whose justification path holds nothing but itself is self-grounded
+  only if it declares independence AND its truth category is `CONSERVATION_LAW`
+  or `MATHEMATICAL_IDENTITY`, or at least one referenced evidence record
+  resolves in storage. Otherwise the warrant is `UNWARRANTED` and
+  `conditional_assumptions` explains the refusal, naming the claim.
+- Declaring independence is not evidence: `provenance.independent` alone never
+  grounds a premise-less claim of any other truth category, and an evidence ID
+  that does not resolve in storage is no evidence at all.
+- Claims with premises are unaffected: a conclusion that depends on a stated
+  assumption remains `CONDITIONALLY_WARRANTED`.
+- Update the spec, the Python reference implementation and the Go MCP service
+  together; pin the rule with conformance and Go tests across all truth
+  categories.
+
+## [0.10.0] — release prepared
+
+Prepared in the repository. Package publication, Go release assets and deployed
+services have separate release status; see [the version notes](docs/releases/v0.10.0.md).
+
+### Go MCP service 0.10.0
+
+- Complete the 11-tool public MCP interface and add explicit proposal execution,
+  evidence readback, lifecycle tools and both gate policies (29 tools total).
+- Accept the compatible `mcp` command; support empty in-memory startup and
+  durable `--state` with one-time snapshot import, exclusive writer ownership,
+  atomic persistence and idempotent proposal execution.
+- Add whole-graph anti-pattern scans, four simulation gates and seven
+  implementation gates, with operator-controlled filesystem freshness access.
+- Enforce normative canonical promotion requirements on final candidate state,
+  preserve stable identities/succession history and materialize tensions.
+- Add authenticated/proxy-protected HTTP operation, all-method Origin checks,
+  read-only mode, health checks, graceful shutdown and container packaging.
+- Verify Go against unchanged Python conformance/adversarial fixtures; run Go
+  race tests, parity checks, binary builds and container checks in CI.
+- Align Python package metadata with repository version 0.10.0. The Python
+  implementation and normative warrant semantics remain unchanged. The Go
+  executable is built separately and is not included in the Python wheel. See
+  [the Go service guide](go/README.md) for scope and migration boundaries.
+
 ## [0.9.0]
 
 ### Added
