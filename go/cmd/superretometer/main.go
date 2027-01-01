@@ -24,7 +24,7 @@ import (
 )
 
 // Set revision with -ldflags '-X main.revision=<git commit>' when building.
-var version = "0.10.0"
+var version = "0.10.1"
 var revision = "development"
 
 type stringList []string

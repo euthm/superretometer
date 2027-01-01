@@ -1,6 +1,6 @@
 # Superretometer Go MCP server
 
-The Go 0.10.0 server implements the complete **11-tool public MCP interface**,
+The Go 0.10.1 server implements the complete **11-tool public MCP interface**,
 plus explicit proposal execution, evidence readback, lifecycle operations and
 both gate policies: **29 tools in total**. It runs as one native binary over
 stdio or Streamable HTTP. Python is used for differential verification only.

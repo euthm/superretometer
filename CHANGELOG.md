@@ -4,6 +4,27 @@ All notable changes to cognitive-harness (Superretometer).
 
 ## [Unreleased]
 
+## [0.10.1] — release prepared
+
+Prepared in the repository. Package publication, Go release assets and deployed
+services have separate release status; see [the version notes](docs/releases/v0.10.1.md).
+
+### Warrant fix: standalone claims need self-grounding evidence
+
+- A conclusion whose justification path holds nothing but itself is self-grounded
+  only if it declares independence AND its truth category is `CONSERVATION_LAW`
+  or `MATHEMATICAL_IDENTITY`, or at least one referenced evidence record
+  resolves in storage. Otherwise the warrant is `UNWARRANTED` and
+  `conditional_assumptions` explains the refusal, naming the claim.
+- Declaring independence is not evidence: `provenance.independent` alone never
+  grounds a premise-less claim of any other truth category, and an evidence ID
+  that does not resolve in storage is no evidence at all.
+- Claims with premises are unaffected: a conclusion that depends on a stated
+  assumption remains `CONDITIONALLY_WARRANTED`.
+- Update the spec, the Python reference implementation and the Go MCP service
+  together; pin the rule with conformance and Go tests across all truth
+  categories.
+
 ## [0.10.0] — release prepared
 
 Prepared in the repository. Package publication, Go release assets and deployed
